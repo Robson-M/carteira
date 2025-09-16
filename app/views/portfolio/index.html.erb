@@ -1,0 +1,16 @@
+<p style="color: green"><%= notice %></p>
+
+<h1>portfolios</h1>
+
+<div id="portfolios">
+  <% @portfolios.each do |active| %>
+
+    <p>
+      <%= link_to "Show this active", active %>
+    </p>
+
+    <%= active.asset_name %>
+
+  <% end %>
+</div>
+

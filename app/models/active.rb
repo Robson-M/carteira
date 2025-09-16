@@ -1,3 +1,0 @@
-class Active < ApplicationRecord
-    
-end

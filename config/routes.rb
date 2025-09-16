@@ -1,7 +1,12 @@
 Rails.application.routes.draw do
+  resources :categories
+  get "portfolio/index"
+  get "portfolio/show"
+  get "portfolio/new"
+  get "portfolio/edit"
 
-  resources :actives
+  resources :portfolios
 
-  root "actives#index"
+  root "portfolio#index"
 
 end

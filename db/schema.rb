@@ -10,26 +10,39 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_09_03_132410) do
+ActiveRecord::Schema[8.0].define(version: 2025_09_15_140928) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
-  create_table "actives", force: :cascade do |t|
+  create_table "assets", force: :cascade do |t|
     t.string "asset_name"
-    t.string "asset_type"
-    t.decimal "value_invested_per_asset"
+    t.decimal "investment_amount"
+    t.decimal "monthly_contribution_per_asset"
+    t.bigint "category_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.decimal "amount_of_assets"
-    t.decimal "target_value"
-    t.date "deadline_to_purchase"
-    t.decimal "fees_and_costs"
+    t.index ["category_id"], name: "index_assets_on_category_id"
   end
 
-  create_table "values", force: :cascade do |t|
-    t.decimal "total_amount_to_invest"
-    t.decimal "percentage_of_asset_types"
+  create_table "categories", force: :cascade do |t|
+    t.string "category_name"
+    t.decimal "category_percentage"
+    t.decimal "allocated"
+    t.decimal "value"
+    t.decimal "monthly_contribution"
+    t.bigint "portfolio_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["portfolio_id"], name: "index_categories_on_portfolio_id"
+  end
+
+  create_table "portfolios", force: :cascade do |t|
+    t.decimal "total_investment_value"
+    t.decimal "monthly_total_contribution"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
   end
+
+  add_foreign_key "assets", "categories"
+  add_foreign_key "categories", "portfolios"
 end

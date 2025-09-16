@@ -1,0 +1,37 @@
+
+<%= link_to "Voltar", actives_path %>
+<div>
+
+  <div class="valores_conteiner_1">
+   <% @portfolios.each do |value| %>
+      <p> Valor Total: R$<%= value.total_amount_to_invest %> </p>
+      <p> Valor Total em Aporte Mensal: R$<%= value.total_monthly_contribution %> </p>
+    <% end %>
+  </div>
+
+</div>
+
+<div class="tabela">
+    <% @categories.each do |active| %>
+      <table class="table_conteiner">
+        <tr class="table_header">
+          <th> <%= active.asset_type %></th>
+          <th><%= active.percentage_of_asset_types %>%</th>
+          <th> r$210.00 </th>
+          <th> r$100.00 </th>
+        </tr>
+        <tr class="table_actions">
+          <td><%= active.asset_name %></td>
+          <td>100%</td>
+          <td><%= active.value_invested_per_asset %></td>
+          <td><%= active.monthly_contribution_per_asset %></td>
+        </tr>
+      </table>
+    <% end %>
+</div>
+
+<div class="conteiner_1">
+
+</div>
+
+<div class="vertical-line"></div>
