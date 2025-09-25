@@ -1,2 +1,64 @@
-<h1>Portifolio#edit</h1>
-<p>Find me in app/views/portifolio/edit.html.erb</p>
+
+<%= link_to "⭠ Voltar", root_path, class: "button_back" %>
+
+<%= form_with model: @portfolio, url: portfolio_path(@portfolio), method: :patch, local: true do |f| %>
+  <div class="valores_conteiner_1">
+    <p> Valor Total: R$<%= f.text_field :total_investment_value || 0, class: "form_values"  %> </p>
+    <p> Total em Aporte Mensal: R$<%= f.text_field :monthly_total_contribution || 0, class: "form_values"  %> </p>
+  </div>
+
+  <div class="conteiner">
+    <div class="conteiner1">
+      <div class="tabela">
+        <% @categories.each do |category| %>
+          <table class="table_conteiner">
+            <tr class="table_header">
+              <th><%= category.category_name %></th>
+              <th><p>|</p></th>
+              <th><%= category.category_percentage || 0  %>%</th>
+              <th><p>|</p></th>
+              <th> r$210.00 </th>
+              <th><p>|</p></th>
+              <th> r$100.00 </th>
+            </tr>
+            <% category.assets.each do |asset| %>
+              <tr class="table_actions">
+                <td><%= asset.asset_name %></td>
+                <td>100%</td>
+                <td><%= asset.investment_amount || 0  %></td>
+                <td><%= asset.monthly_contribution_per_asset || 0  %></td>
+              </tr>
+            <% end %>
+          </table>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="vertical-line"></div>
+
+    <div class="conteiners2">
+        <% @categories.each do |category| %>
+          <h2 class="name_category"><%= f.text_field :category_name, value: category.category_name, class: "name_category" %></h2>
+          <div class="info_category">
+            <p> Porcentagem: <%= f.text_field :category_percentages, value: category.category_percentage || 0, class: "font_porcentage" %>%</p>
+            <p><strong> Alocado: R$<%= f.text_field :allocated, value: category.allocated || 0 %></strong></p>
+          </div>
+       
+            <% category.assets.each do |asset| %>
+              <div class="conteiner_assets">
+                <div class="lines_category">
+                  <p class="line"> <%= f.text_field :asset_name, value: asset.asset_name %> </p>
+                  <p class="barrinha_line"> | </p>
+                  <p class="line"> R$<%= f.text_field :investment_amount, value: asset.investment_amount %> </p>
+                  <p class="barrinha_line"> | </p>
+                  <p class="line"> Aporte Mensal: R$<%= f.text_field :monthly_contribution_per_asset, value: asset.monthly_contribution_per_asset %> </p>
+                </div>
+              </div>
+            <% end %>
+          <% end %>
+          <%= f.submit %>
+        
+<% end %> 
+    </div>
+  </div>
+

@@ -3,16 +3,26 @@ class PortfolioController < ApplicationController
   
   def index
     @portfolios = Portfolio.all
+    @assets = Asset.all
   end
 
   def show
+    @portfolio = Portfolio.find(params[:id])
+    @portfolios = Portfolio.all
+    @categories = Category.all
+
+    # @categories = @portfolio.categories.includes(:assets).order(:category_name)           ordem
   end
 
   def new
     @portfolio = Portfolio.new
+    @portfolio.categories = Category.find(params[:categories_id])
   end
 
   def edit
+    @portfolio = Portfolio.find(params[:id])
+       @portfolios = Portfolio.all
+    @categories = Category.all
   end
 
   def create
@@ -29,6 +39,7 @@ class PortfolioController < ApplicationController
     end
   end
 
+  
   def update
     respond_to do |format|
       if @portfolio.update(portfolio_params)
@@ -54,10 +65,10 @@ class PortfolioController < ApplicationController
   private
 
   def set_portfolio
-    @portfolio = Portfolio.find(params.expect(:id))
+    @portfolio = Portfolio.find(params[:id])
   end
 
   def portfolio_params
-    params.expect(portfolio: [ :total_investment_value, :monthly_contribution])
+    params.require(:portfolio).permit(:total_investment_value, :monthly_total_contribution, categories_attributes:[:id, :category_name, :category_percentage, :allocated, :monthly_contribution, :_destroy, assets_attributes:[:id, :asset_name, :investment_amount, :monthly_contribution_per_asset, :_destroy]])
     end
   end

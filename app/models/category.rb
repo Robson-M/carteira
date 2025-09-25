@@ -1,7 +1,9 @@
 class Category < ApplicationRecord
-  validates :category_name, presence: true
-
+  has_many :assets, autosave: true
   belongs_to :portfolio
-  has_many :assets, dependent: :destroy
-  accepts_nested_attributes_for :assets
+  
+  accepts_nested_attributes_for :assets, allow_destroy: true, reject_if: :all_blank
+  
+  
+  # has_many :assets, dependent: :destroy
 end

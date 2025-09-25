@@ -1,37 +1,64 @@
 
-<%= link_to "Voltar", actives_path %>
-<div>
+<%= link_to "⭠ Voltar", root_path, class: "button_back" %>
 
+<%= form_with model: @portfolio, url: portfolio_path(@portfolio), method: :patch, local: true do |form| %>
   <div class="valores_conteiner_1">
-   <% @portfolios.each do |value| %>
-      <p> Valor Total: R$<%= value.total_amount_to_invest %> </p>
-      <p> Valor Total em Aporte Mensal: R$<%= value.total_monthly_contribution %> </p>
-    <% end %>
+    <p> Valor Total: R$<%= form.text_field :total_investment_value || 0, class: "form_values"  %> </p>
+    <p> Total em Aporte Mensal: R$<%= form.text_field :monthly_total_contribution || 0, class: "form_values"  %> </p>
   </div>
 
-</div>
+  <div class="conteiner">
+    <div class="conteiner1">
+      <div class="tabela">
+        <% @categories.each do |category| %>
+          <table class="table_conteiner">
+            <tr class="table_header">
+              <th><%= category.category_name %></th>
+              <th><p>|</p></th>
+              <th><%= category.category_percentage || 0  %>%</th>
+              <th><p>|</p></th>
+              <th> r$210.00 </th>
+              <th><p>|</p></th>
+              <th> r$100.00 </th>
+            </tr>
+            <% category.assets.each do |asset| %>
+              <tr class="table_actions">
+                <td><%= asset.asset_name %></td>
+                <td>100%</td>
+                <td><%= asset.investment_amount || 0  %></td>
+                <td><%= asset.monthly_contribution_per_asset || 0  %></td>
+              </tr>
+            <% end %>
+          </table>
+        <% end %>
+      </div>
+    </div>
 
-<div class="tabela">
-    <% @categories.each do |active| %>
-      <table class="table_conteiner">
-        <tr class="table_header">
-          <th> <%= active.asset_type %></th>
-          <th><%= active.percentage_of_asset_types %>%</th>
-          <th> r$210.00 </th>
-          <th> r$100.00 </th>
-        </tr>
-        <tr class="table_actions">
-          <td><%= active.asset_name %></td>
-          <td>100%</td>
-          <td><%= active.value_invested_per_asset %></td>
-          <td><%= active.monthly_contribution_per_asset %></td>
-        </tr>
-      </table>
-    <% end %>
-</div>
+    <div class="divizao"><div class="line_vertical"></div></div>
 
-<div class="conteiner_1">
+    <div class="conteiners2">
+      <%= form.fields_for :categories do |category_form| %>
+            <h2 class="name_category"><%= category_form.text_field :category_name, class: "name_category" %></h2>
+            <div class="info_category">
+              <p> Porcentagem: <%= category_form.text_field :category_percentage, class: "font_porcentage" %>%</p>
+              <p><strong> Alocado: R$<%= category_form.text_field :allocated %></strong></p>
+            </div>
+       
+          <%= category_form.fields_for :assets do |asset_form| %>
+              <div class="conteiner_assets">
+                <div class="lines_category">
+                  <p class="line"> <%= asset_form.text_field :asset_name %> </p>
+                  <p class="barrinha_line"> | </p>
+                  <p class="line"> R$<%= asset_form.text_field :investment_amount %> </p>
+                  <p class="barrinha_line"> | </p>
+                  <p class="line"> Aporte Mensal: R$<%= asset_form.text_field :monthly_contribution_per_asset %> </p>
+                </div>
+              </div>
+          <% end %>
+          <%= form.button "+ Ativo", class: "button_add" %>
+      <% end %>
+          <%= form.submit "Salvar", class: "buttons" %>
+    </div>
+  </div>
+<% end %> 
 
-</div>
-
-<div class="vertical-line"></div>

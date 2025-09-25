@@ -45,4 +45,4 @@ ActiveRecord::Schema[8.0].define(version: 2025_09_15_140928) do
 
   add_foreign_key "assets", "categories"
   add_foreign_key "categories", "portfolios"
-end
+endddddd

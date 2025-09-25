@@ -1,0 +1,72 @@
+<%= link_to "⭠ Voltar", root_path, class: "button_back" %>
+
+<div class="valores_conteiner_1">
+  <% @portfolios.each do |value| %> <!-- Ajustado para @portfolio, presumindo que show exibe um único portfolio -->
+    <p> Valor Total: R$<%= value.total_investment_value || 0 %></p>
+    <p> Valor Total em Aporte Mensal: R$<%= value.monthly_total_contribution || 0 %></p>
+  <% end %>
+</div>
+
+<div class="conteiner">
+  <div class="conteiner1">
+    <div class="tabela">
+      <% @categories.each do |category| %>
+        <table class="table_conteiner">
+          <tr class="table_header">
+            <th><%= category.category_name %></th> <!-- Ajustado de category_name para name, conforme model -->
+            <th><p>|</p></th>
+            <th><%= category.category_percentage || 0 %>%</th> <!-- Ajustado de category_percentage para percentage -->
+            <th><p>|</p></th>
+            <th>R$<%= category.allocated || 0 %></th> <!-- Dinâmico -->
+            <th><p>|</p></th>
+            <th>R$<%= category.monthly_contribution || 0 %></th> <!-- Dinâmico -->
+          </tr>
+          <% category.assets.each do |asset| %>
+            <tr class="table_actions">
+              <td><%= asset.asset_name %></td> <!-- Ajustado de asset_name para name -->
+              <td>|| 100%</td>
+              <td><%= asset.investment_amount || 0 %></td>
+              <td><%= asset.monthly_contribution_per_asset || 0 %></td>
+            </tr>
+          <% end %>
+        </table>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="vertical-line"></div>
+
+  <div class="conteiners2">
+    <% @categories.each do |category| %>
+      <h2 class="name_category"><%= category.category_name %></h2>
+      <div class="info_category">
+        <p>Porcentagem: <%= category.category_percentage || 0 %>%</p>
+        <p><strong>Alocado: R$<%= category.allocated || 0 %></strong></p>
+      </div>
+      
+      <%= form_with do |form| %> <!-- Form nested para novo asset -->
+        <div class="conteiner_assets">
+          <% category.assets.each do |asset| %>
+            <div class="lines_category">
+              <p class="line"><%= asset.asset_name %></p>
+              <p class="barrinha_line"> | </p>
+              <p class="line">R$<%= asset.investment_amount || 0 %></p>
+              <p class="barrinha_line"> | </p>
+              <p class="line">Aporte Mensal: R$<%= asset.monthly_contribution_per_asset || 0 %></p>
+            </div>
+          <% end %>
+
+          <!-- Campos para adicionar novo ativo -->
+          <div class="lines_category">
+            <p class="line"><%= form.text_field :name, placeholder: "Nome do Ativo" %></p>
+            <p class="barrinha_line"> | </p>
+            <p class="line">R$<%= form.text_field :investment_amount, placeholder: "Investimento" %></p>
+            <p class="barrinha_line"> | </p>
+            <p class="line">Aporte Mensal: R$<%= form.text_field :monthly_contribution, placeholder: "Aporte" %></p>
+          </div>
+        </div>
+        <%= form.submit "+ Ativo", class: "button_add" %>
+      <% end %>
+    <% end %>
+  </div>
+</div>
