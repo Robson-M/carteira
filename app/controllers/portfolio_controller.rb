@@ -5,24 +5,31 @@ class PortfolioController < ApplicationController
     @portfolios = Portfolio.all
     @assets = Asset.all
   end
-
+ 
   def show
     @portfolio = Portfolio.find(params[:id])
+    @category = Category.find(params[:id])
     @portfolios = Portfolio.all
     @categories = Category.all
+    @assets = Asset.all
 
     # @categories = @portfolio.categories.includes(:assets).order(:category_name)           ordem
+
+    # @categories.each { |category| category.assets.build }
   end
 
   def new
-    @portfolio = Portfolio.new
-    @portfolio.categories = Category.find(params[:categories_id])
+      @portfolio = Portfolio.new
+      @categories = Category.new
+      @portfolio.categories = Category.find(params[:categories_id])
   end
 
   def edit
     @portfolio = Portfolio.find(params[:id])
-       @portfolios = Portfolio.all
+    @portfolios = Portfolio.all
     @categories = Category.all
+    # category.assets.build
+
   end
 
   def create
@@ -45,6 +52,7 @@ class PortfolioController < ApplicationController
       if @portfolio.update(portfolio_params)
         format.html { redirect_to @portfolio, notice: "Active was successfully updated.", status: :see_other }
         format.json { render :show, status: :ok, location: @portfolio }
+        format.turbo_stream
       else
         format.html { render :edit, status: :unprocessable_entity }
         format.json { render json: @portfolio.errors, status: :unprocessable_entity }
@@ -69,6 +77,6 @@ class PortfolioController < ApplicationController
   end
 
   def portfolio_params
-    params.require(:portfolio).permit(:total_investment_value, :monthly_total_contribution, categories_attributes:[:id, :category_name, :category_percentage, :allocated, :monthly_contribution, :_destroy, assets_attributes:[:id, :asset_name, :investment_amount, :monthly_contribution_per_asset, :_destroy]])
+    params.require(:portfolio).permit(:total_investment_value, :monthly_total_contribution, :name_portfolio, :description_portfolio, categories_attributes:[:id, :category_name, :category_percentage, :allocated, :monthly_contribution, :_destroy, assets_attributes:[:id, :asset_name, :investment_amount, :monthly_contribution_per_asset, :percentage_asset, :amount_asset, :target_value, :_destroy]])
     end
   end

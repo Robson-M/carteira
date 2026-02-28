@@ -4,10 +4,12 @@
 
 <div id="portfolios">
   <% @portfolios.each do |active| %>
-    <p>
-      <%= link_to "Show this active", active %>
-    </p>
+    <p> <%= link_to active.name_portfolio, active %> </p>
   <% end %>
 
-  </div>
+    <div>
+      <%= link_to "+", "portfolio/new" %>
+    </div>
+
+</div>
 

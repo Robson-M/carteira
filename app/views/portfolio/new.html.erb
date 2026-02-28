@@ -1,11 +1,34 @@
-<% content_for :title, "New active" %>
+<%= link_to "⭠ Voltar", root_path, class: "button_back" %>
 
-<h1>New active</h1>
+<%= form_with model: @portfolio, url: portfolio_path(@portfolio), method: :patch, local: true do |form| %>
+  <div class="valores_conteiner_1">
+    <p> Valor Total: R$<%= form.text_field :total_investment_value || 0, class: "form_values underline"  %> </p>
+    <p> Aporte Mensal: R$<%= form.text_field :monthly_total_contribution || 0, class: "form_values underline"  %> </p>
+  </div>
 
-
-<%= link_to "Nova tabela" %>
-
-
-<div>
-  <%= link_to "Back to actives", actives_path %>
-</div>
+  <div class="conteiner">
+    <div class="conteiner1">
+      <div class="tabela">
+        <% @categories.each do |category| %>
+          <table class="table_conteiner">
+            <tr class="table_header">
+              <th><%= category.category_name %></th>
+              <th><p>|</p></th>
+              <th style="text-transform: uppercase;"><%= category.category_percentage || 0  %>%</th>
+              <th><p>|</p></th>
+              <th> r$210.00 </th>
+              <th><p>|</p></th>
+              <th> r$100.00 </th>
+            </tr>
+            <% category.assets.each do |asset| %>
+              <tr class="table_actions">
+                <td><%= asset.asset_name %></td>
+                <td>100%</td>
+                <td><%= asset.investment_amount || 0  %></td>
+                <td><%= asset.monthly_contribution_per_asset || 0  %></td>
+              </tr>
+            <% end %>
+          </table>
+        <% end %>
+      </div>
+    </div>
