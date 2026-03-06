@@ -47,12 +47,15 @@
           <p class="line"> <%= new_asset.text_field :amount_asset, class: "text_asset" %></p>
           <p class="line"> <%= new_asset.text_field :percentage_asset, class: "text_asset" %>%</p>
         </div>
+        <%= new_asset.text_field :asset_name %>
+        <%= new_asset.button "+ Ativo", class: "button_add" %>
       <% end %> 
-      <%= form.button "+ Ativo", class: "button_add" %>
     <% end %>
 
-
-    <div><%= form.button "+ Categoria", class: "button_add" %></div>
+    <%= form.fields_for :categories, Category.new do |new_category| %>
+      <div><%= new_category.text_field :category_name, class: "button_add" %></div>
+      <%= new_category.button "Adicionar Categoria", class:"button_add" %>
+    <% end %>
 
 
     <%= form.submit "Salvar", class: "buttons" %>

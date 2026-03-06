@@ -26,6 +26,7 @@ class PortfolioController < ApplicationController
 
   def edit
     @portfolio = Portfolio.find(params[:id])
+    @category = Category.find(params[:id])
     @portfolios = Portfolio.all
     @categories = Category.all
     # category.assets.build
