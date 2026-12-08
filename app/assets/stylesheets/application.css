@@ -30,7 +30,6 @@
     --radius: 6px;
 
     --grid-ativos: 1.5fr 1.1fr 1.1fr 1.1fr 1.1fr 0.8fr 0.9fr 36px;
-    --grid-carteiras: 1.4fr 2fr 0.8fr 0.6fr 1.2fr 1.2fr 110px;
 }
 
 /* ---- 2. Base / campos ---- */
@@ -740,36 +739,240 @@ input.category_name {
 
 /* ---- 9. Lista de carteiras ---- */
 
+/* coluna única centralizada, com bastante respiro nas laterais */
 .list_page {
-    max-width: 1200px;
+    width: min(720px, 100%);
     margin: 0 auto;
+    padding: clamp(40px, 9vh, 96px) 0 80px;
 }
 
-.grid_portfolios {
-    grid-template-columns: var(--grid-carteiras);
+body:has(.list_page) .flash {
+    width: min(720px, 100%);
+    margin-inline: auto;
 }
 
-.grid_portfolios.grid_row {
-    min-height: 38px;
-    padding: 4px 14px;
+.list_header {
+    margin-bottom: 28px;
+    text-align: center;
+}
+
+.list_header h1 {
+    color: var(--cor-terceira);
+    font-size: 32px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+}
+
+.list_header p {
+    margin-top: 4px;
+    font-size: 14px;
+}
+
+.portfolio_list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    list-style: none;
+}
+
+/* card inteiro clicável (o link se estende por cima), lixeira acima do link */
+.portfolio_card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 16px 18px;
+    border: 1px solid var(--card-borda);
+    border-radius: 10px;
+    background-color: var(--card);
+    transition: border-color 0.15s, background-color 0.15s, transform 0.15s;
+}
+
+.portfolio_card:hover,
+.portfolio_card:focus-within {
+    border-color: rgb(160 203 187 / 0.4);
+    background-color: var(--stat);
+}
+
+.portfolio_card:has(.row_link:hover) {
+    transform: translateY(-1px);
+}
+
+.portfolio_card_main {
+    flex: 1;
+    min-width: 0;
 }
 
 .row_link {
     color: var(--fonte-color);
-    text-decoration: none;
+    font-size: 17px;
     font-weight: 500;
+    text-decoration: none;
 }
 
-.row_link:hover {
+.row_link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+}
+
+.row_link:focus-visible {
+    outline: none;
+}
+
+.portfolio_card:has(.row_link:focus-visible) {
+    outline: 2px solid var(--cor-terceira);
+    outline-offset: 2px;
+}
+
+.portfolio_card:hover .row_link {
     color: var(--cor-terceira);
 }
 
-.grid_portfolios.grid_row:has(.row_link:hover) {
-    background-color: #333;
+.portfolio_card_description {
+    margin-top: 2px;
+    font-size: 14px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
 }
 
-.empty {
-    padding: 10px 14px;
+.portfolio_card_meta {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.portfolio_card_values {
+    display: flex;
+    gap: 24px;
+    text-align: right;
+}
+
+.portfolio_card_values dt {
+    color: var(--muted);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.portfolio_card_values dd {
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.portfolio_card_delete {
+    position: relative;
+    z-index: 1;
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+
+.portfolio_card:hover .portfolio_card_delete,
+.portfolio_card_delete:focus-visible {
+    opacity: 1;
+}
+
+@media (hover: none) {
+    .portfolio_card_delete { opacity: 1; }
+}
+
+.list_empty {
+    padding: 28px 18px;
+    border: 1px dashed var(--borda);
+    border-radius: 10px;
+    text-align: center;
+}
+
+/* formulário de nova carteira */
+.new_portfolio {
+    margin-top: 32px;
+    padding: 20px 18px 18px;
+    border: 1px dashed #3D4643;
+    border-radius: 10px;
+    transition: border-color 0.15s;
+}
+
+.new_portfolio:focus-within {
+    border-color: rgb(160 203 187 / 0.5);
+}
+
+.new_portfolio h2 {
+    margin-bottom: 14px;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.new_portfolio_fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.new_portfolio_field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.new_portfolio_field > span:first-child {
+    color: var(--muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.new_portfolio .new_portfolio_field input,
+.money_input {
+    height: 36px;
+    padding: 0 10px;
+    border-radius: var(--radius);
+    background-color: var(--stat);
+    box-shadow: inset 0 0 0 1px var(--borda);
+}
+
+.new_portfolio .new_portfolio_field input:focus,
+.money_input:focus-within {
+    box-shadow: inset 0 0 0 1px var(--cor-terceira);
+}
+
+.money_input {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.new_portfolio .money_input input,
+.new_portfolio .money_input input:hover,
+.new_portfolio .money_input input:focus {
+    height: auto;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--fonte-color);
+    font-size: 16px;
+}
+
+@media (max-width: 600px) {
+    .portfolio_card {
+        flex-wrap: wrap;
+    }
+
+    .portfolio_card_values {
+        order: 3;
+        width: 100%;
+        justify-content: flex-start;
+        text-align: left;
+    }
+
+    .new_portfolio_fields {
+        grid-template-columns: 1fr;
+    }
 }
 
 /* ---- 10. Janelas (overlay) ---- */
@@ -1081,7 +1284,6 @@ dialog.overlay::backdrop {
 
 @media (max-width: 900px) {
     .category,
-    .list_page,
     .dist_table {
         overflow-x: auto;
     }

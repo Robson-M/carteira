@@ -1,60 +1,78 @@
 <% content_for :title, "Carteiras" %>
 
-<header class="topbar topbar_simple">
-  <div class="topbar_title">
-    <h1>Carteiras</h1>
-    <p><%= pluralize(@portfolios.size, "carteira", plural: "carteiras") %></p>
-  </div>
-</header>
-
 <main class="list_page">
+  <header class="list_header">
+    <h1>Carteiras</h1>
+    <p class="muted">
+      <%= @portfolios.any? ? pluralize(@portfolios.size, "carteira", plural: "carteiras") : "Planeje e acompanhe seus investimentos" %>
+    </p>
+  </header>
+
   <%= render "shared/errors", record: @portfolio %>
 
-  <div class="grid grid_portfolios grid_header" aria-hidden="true">
-    <span>Carteira</span>
-    <span>Descrição</span>
-    <span>Categorias</span>
-    <span>Ativos</span>
-    <span>Valor total</span>
-    <span>Aporte mensal</span>
-    <span></span>
-  </div>
+  <% if @portfolios.any? %>
+    <ul class="portfolio_list">
+      <% @portfolios.each do |portfolio| %>
+        <% assets_count = portfolio.categories.sum { |category| category.assets.size } %>
+        <li class="portfolio_card">
+          <div class="portfolio_card_main">
+            <%= link_to portfolio.name, portfolio, class: "row_link" %>
+            <% if portfolio.description.present? %>
+              <p class="portfolio_card_description muted"><%= portfolio.description %></p>
+            <% end %>
+            <p class="portfolio_card_meta">
+              <%= pluralize(portfolio.categories.size, "categoria", plural: "categorias") %>
+              · <%= pluralize(assets_count, "ativo", plural: "ativos") %>
+            </p>
+          </div>
 
-  <% @portfolios.each do |portfolio| %>
-    <div class="grid grid_portfolios grid_row">
-      <%= link_to portfolio.name, portfolio, class: "row_link" %>
-      <span class="muted truncate"><%= portfolio.description %></span>
-      <span><%= portfolio.categories.size %></span>
-      <span><%= portfolio.categories.sum { |category| category.assets.size } %></span>
-      <span class="value"><%= brl(portfolio.total_value) %></span>
-      <span class="value"><%= brl(portfolio.monthly_contribution) %></span>
-      <span class="cell_action">
-        <%= button_to portfolio, method: :delete, class: "btn btn_ghost btn_icon btn_sm delete_button",
-              title: "Excluir carteira", aria: { label: "Excluir #{portfolio.name}" },
-              form: { data: { turbo_confirm: "Excluir a carteira \"#{portfolio.name}\" com todas as categorias e ativos?" } } do %>
-          <%= icon(:trash) %>
-        <% end %>
-      </span>
+          <dl class="portfolio_card_values">
+            <div>
+              <dt>Valor a investir</dt>
+              <dd class="value"><%= brl(portfolio.total_value) %></dd>
+            </div>
+            <div>
+              <dt>Aporte mensal</dt>
+              <dd><%= brl(portfolio.monthly_contribution) %></dd>
+            </div>
+          </dl>
+
+          <%= button_to portfolio, method: :delete, class: "btn btn_ghost btn_icon btn_sm delete_button portfolio_card_delete",
+                title: "Excluir carteira", aria: { label: "Excluir #{portfolio.name}" },
+                form: { data: { turbo_confirm: "Excluir a carteira \"#{portfolio.name}\" com todas as categorias e ativos?" } } do %>
+            <%= icon(:trash) %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="list_empty muted">Nenhuma carteira ainda. Crie a primeira abaixo.</p>
+  <% end %>
+
+  <%= form_with model: @portfolio, class: "new_portfolio is_new" do |form| %>
+    <h2>Nova carteira</h2>
+
+    <div class="new_portfolio_fields">
+      <label class="new_portfolio_field new_portfolio_field_wide">
+        <span><%= Portfolio.human_attribute_name(:name) %></span>
+        <%= form.text_field :name, placeholder: "Nova carteira", required: true %>
+      </label>
+      <label class="new_portfolio_field new_portfolio_field_wide">
+        <span><%= Portfolio.human_attribute_name(:description) %></span>
+        <%= form.text_field :description, placeholder: "Opcional" %>
+      </label>
+      <label class="new_portfolio_field">
+        <span>Valor a investir</span>
+        <span class="money_input">R$<%= form.money_field :total_value %></span>
+      </label>
+      <label class="new_portfolio_field">
+        <span><%= Portfolio.human_attribute_name(:monthly_contribution) %></span>
+        <span class="money_input">R$<%= form.money_field :monthly_contribution %></span>
+      </label>
     </div>
-  <% end %>
 
-  <% if @portfolios.empty? %>
-    <p class="muted empty">Nenhuma carteira ainda. Crie a primeira abaixo.</p>
-  <% end %>
-
-  <%= form_with model: @portfolio, class: "grid grid_portfolios grid_row is_new" do |form| %>
-    <%= form.text_field :name, placeholder: "Nova carteira", required: true,
-          aria: { label: Portfolio.human_attribute_name(:name) } %>
-    <%= form.text_field :description, placeholder: "Descrição",
-          aria: { label: Portfolio.human_attribute_name(:description) } %>
-    <span></span>
-    <span></span>
-    <label class="cell">R$<%= form.money_field :total_value,
-          aria: { label: Portfolio.human_attribute_name(:total_value) } %></label>
-    <label class="cell">R$<%= form.money_field :monthly_contribution,
-          aria: { label: Portfolio.human_attribute_name(:monthly_contribution) } %></label>
-    <span class="cell_action">
-      <%= form.button type: "submit", class: "btn btn_primary btn_sm", title: "Criar carteira", aria: { label: "Criar carteira" } do %><%= icon(:plus) %> Carteira<% end %>
-    </span>
+    <%= form.button type: "submit", class: "btn btn_primary btn_block", aria: { label: "Criar carteira" } do %>
+      <%= icon(:plus) %> Criar carteira
+    <% end %>
   <% end %>
 </main>
