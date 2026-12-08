@@ -1,0 +1,60 @@
+<% content_for :title, "Carteiras" %>
+
+<header class="topbar topbar_simple">
+  <div class="topbar_title">
+    <h1>Carteiras</h1>
+    <p><%= pluralize(@portfolios.size, "carteira", plural: "carteiras") %></p>
+  </div>
+</header>
+
+<main class="list_page">
+  <%= render "shared/errors", record: @portfolio %>
+
+  <div class="grid grid_portfolios grid_header" aria-hidden="true">
+    <span>Carteira</span>
+    <span>Descrição</span>
+    <span>Categorias</span>
+    <span>Ativos</span>
+    <span>Valor total</span>
+    <span>Aporte mensal</span>
+    <span></span>
+  </div>
+
+  <% @portfolios.each do |portfolio| %>
+    <div class="grid grid_portfolios grid_row">
+      <%= link_to portfolio.name, portfolio, class: "row_link" %>
+      <span class="muted truncate"><%= portfolio.description %></span>
+      <span><%= portfolio.categories.size %></span>
+      <span><%= portfolio.categories.sum { |category| category.assets.size } %></span>
+      <span class="value"><%= brl(portfolio.total_value) %></span>
+      <span class="value"><%= brl(portfolio.monthly_contribution) %></span>
+      <span class="cell_action">
+        <%= button_to portfolio, method: :delete, class: "btn btn_ghost btn_icon btn_sm delete_button",
+              title: "Excluir carteira", aria: { label: "Excluir #{portfolio.name}" },
+              form: { data: { turbo_confirm: "Excluir a carteira \"#{portfolio.name}\" com todas as categorias e ativos?" } } do %>
+          <%= icon(:trash) %>
+        <% end %>
+      </span>
+    </div>
+  <% end %>
+
+  <% if @portfolios.empty? %>
+    <p class="muted empty">Nenhuma carteira ainda. Crie a primeira abaixo.</p>
+  <% end %>
+
+  <%= form_with model: @portfolio, class: "grid grid_portfolios grid_row is_new" do |form| %>
+    <%= form.text_field :name, placeholder: "Nova carteira", required: true,
+          aria: { label: Portfolio.human_attribute_name(:name) } %>
+    <%= form.text_field :description, placeholder: "Descrição",
+          aria: { label: Portfolio.human_attribute_name(:description) } %>
+    <span></span>
+    <span></span>
+    <label class="cell">R$<%= form.money_field :total_value,
+          aria: { label: Portfolio.human_attribute_name(:total_value) } %></label>
+    <label class="cell">R$<%= form.money_field :monthly_contribution,
+          aria: { label: Portfolio.human_attribute_name(:monthly_contribution) } %></label>
+    <span class="cell_action">
+      <%= form.button type: "submit", class: "btn btn_primary btn_sm", title: "Criar carteira", aria: { label: "Criar carteira" } do %><%= icon(:plus) %> Carteira<% end %>
+    </span>
+  <% end %>
+</main>

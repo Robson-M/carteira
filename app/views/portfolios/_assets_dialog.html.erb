@@ -1,0 +1,52 @@
+<%= render layout: "overlay", locals: {
+      id: "assets_dialog", title: "Ativos da carteira",
+      subtitle: "#{pluralize(stats.assets_count, "ativo", plural: "ativos")} em #{pluralize(stats.categories_count, "categoria", plural: "categorias")} · valores salvos"
+    } do %>
+  <% if stats.category_rows.empty? %>
+    <p class="muted">Nenhuma categoria cadastrada ainda.</p>
+  <% else %>
+    <div class="ov_grid ov_head">
+      <span>Categoria</span>
+      <span>% na carteira</span>
+      <span>Investido</span>
+      <span>A investir</span>
+    </div>
+
+    <% stats.category_rows.each do |row| %>
+      <section class="ov_group">
+        <div class="ov_grid ov_category">
+          <span class="ov_category_name"><%= row.category.name %></span>
+          <span><%= percent(row.target_percentage) %></span>
+          <span class="value"><%= brl(row.invested) %></span>
+          <span class="value"><%= brl(row.allocated) %></span>
+        </div>
+
+        <% if row.category.active_assets.any? %>
+          <div class="ov_assets">
+            <div class="ov_asset_grid ov_asset_head">
+              <span>Ativo</span>
+              <span>Investido</span>
+              <span>Aporte</span>
+            </div>
+            <% row.category.active_assets.each do |asset| %>
+              <div class="ov_asset_grid ov_asset">
+                <span class="asset_name"><%= asset.name %></span>
+                <span><%= brl(asset.invested_amount) %></span>
+                <span><%= brl(asset.monthly_contribution) %></span>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <p class="ov_assets muted">Sem ativos.</p>
+        <% end %>
+      </section>
+    <% end %>
+
+    <div class="ov_grid ov_total">
+      <span>Total</span>
+      <span><%= percent(stats.categories_percentage_sum) %></span>
+      <span class="value"><%= brl(stats.invested) %></span>
+      <span class="value"><%= brl(stats.allocated_total) %></span>
+    </div>
+  <% end %>
+<% end %>

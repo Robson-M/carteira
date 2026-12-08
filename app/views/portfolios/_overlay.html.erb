@@ -1,0 +1,17 @@
+<%# Janela em tela cheia (<dialog>). Locals: id, title, subtitle; conteúdo via yield. %>
+<dialog id="<%= id %>" class="overlay" aria-labelledby="<%= id %>_title" data-action="click->overlay#closeOnBackdrop">
+  <div class="overlay_panel">
+    <header class="overlay_header">
+      <div>
+        <h2 id="<%= id %>_title"><%= title %></h2>
+        <p class="overlay_subtitle"><%= subtitle %></p>
+      </div>
+      <button type="button" class="btn btn_ghost btn_icon" data-action="overlay#close" aria-label="Fechar" title="Fechar (Esc)">
+        <%= icon(:close) %>
+      </button>
+    </header>
+    <div class="overlay_body">
+      <%= yield %>
+    </div>
+  </div>
+</dialog>

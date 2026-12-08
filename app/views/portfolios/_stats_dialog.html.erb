@@ -1,0 +1,89 @@
+<%= render layout: "overlay", locals: {
+      id: "stats_dialog", title: "Estatísticas da carteira", subtitle: "Calculadas com os valores salvos"
+    } do %>
+  <section class="ov_section">
+    <h3>Visão geral</h3>
+    <div class="tiles">
+      <%= stat_tile "Valor a investir", brl(stats.target_value) %>
+      <%= stat_tile "Investido", brl(stats.invested), caption: "#{percent_or_dash(stats.progress_percentage)} do valor a investir" %>
+      <%= stat_tile "Falta investir", brl(stats.remaining_to_invest),
+            caption: stats.months_to_target ? "≈ #{pluralize(stats.months_to_target, "mês", plural: "meses")} de aporte" : "defina o aporte mensal" %>
+      <%= stat_tile "Saldo atual", brl(stats.balance) %>
+      <%= stat_tile "Resultado", brl(stats.result), css: result_class(stats.result) %>
+      <%= stat_tile "Rentabilidade", signed_percent(stats.result_percentage), css: result_class(stats.result) %>
+      <%= stat_tile "Categorias", stats.categories_count, caption: "#{percent(stats.categories_percentage_sum)} distribuídos" %>
+      <%= stat_tile "Ativos", stats.assets_count %>
+    </div>
+  </section>
+
+  <section class="ov_section">
+    <h3>Distribuição por categoria</h3>
+    <% if stats.category_rows.empty? %>
+      <p class="muted">Nenhuma categoria cadastrada ainda.</p>
+    <% else %>
+      <p class="ov_legend">
+        <span class="legend_dot legend_target"></span> % alvo
+        <span class="legend_dot legend_current"></span> % atual (pelo saldo)
+      </p>
+      <div class="dist_table">
+        <div class="dist_row dist_head">
+          <span>Categoria</span><span></span><span>Alvo</span><span>Atual</span><span>Desvio</span>
+          <span>Alocado</span><span>Investido</span><span>Saldo</span><span>Resultado</span>
+        </div>
+        <% stats.category_rows.each do |row| %>
+          <div class="dist_row">
+            <span class="ov_category_name"><%= row.category.name %></span>
+            <span class="dist_bars" aria-hidden="true">
+              <span class="bar bar_target" style="width: <%= row.target_percentage.clamp(0, 100) %>%"></span>
+              <span class="bar bar_current" style="width: <%= (row.current_percentage || 0).clamp(0, 100) %>%"></span>
+            </span>
+            <span><%= percent(row.target_percentage) %></span>
+            <span><%= percent_or_dash(row.current_percentage) %></span>
+            <span class="<%= deviation_class(row.deviation) %>"><%= signed_percent(row.deviation) %></span>
+            <span><%= brl(row.allocated) %></span>
+            <span><%= brl(row.invested) %></span>
+            <span><%= brl(row.balance) %></span>
+            <span class="<%= result_class(row.result) %>"><%= brl(row.result) %> <small><%= signed_percent(row.result_percentage) %></small></span>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </section>
+
+  <section class="ov_section">
+    <h3>Aportes mensais</h3>
+    <div class="tiles tiles_3">
+      <%= stat_tile "Planejado na carteira", brl(stats.monthly_contribution) %>
+      <%= stat_tile "Soma das categorias", brl(stats.categories_monthly_total) %>
+      <%= stat_tile "Soma dos ativos", brl(stats.assets_monthly_total) %>
+    </div>
+  </section>
+
+  <section class="ov_section ov_columns">
+    <div>
+      <h3>Maiores posições</h3>
+      <%= ranking_list(stats.largest_positions, empty: "Sem saldo nos ativos.") { |row| "#{brl(row.balance)} · #{percent_or_dash(row.portfolio_percentage)}" } %>
+    </div>
+    <div>
+      <h3>Melhores resultados</h3>
+      <%= ranking_list(stats.best_results, empty: "Nenhum ativo com lucro.", css: "positive") { |row| signed_percent(row.result_percentage) } %>
+    </div>
+    <div>
+      <h3>Piores resultados</h3>
+      <%= ranking_list(stats.worst_results, empty: "Nenhum ativo com prejuízo.", css: "negative") { |row| signed_percent(row.result_percentage) } %>
+    </div>
+  </section>
+
+  <section class="ov_section">
+    <h3>Alertas</h3>
+    <% if stats.alerts.any? %>
+      <ul class="alerts">
+        <% stats.alerts.each do |alert| %>
+          <li><%= alert %></li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="positive">Tudo certo: porcentagens, alocações e aportes batem.</p>
+    <% end %>
+  </section>
+<% end %>

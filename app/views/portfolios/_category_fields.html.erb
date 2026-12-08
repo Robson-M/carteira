@@ -1,0 +1,87 @@
+<%# Card de uma categoria com seus ativos. f = form builder da categoria. %>
+<% category = f.object %>
+<section class="category <%= "is_new" if category.new_record? %> <%= "is_marked" if category.marked_for_destruction? %>"
+         data-sortable-item
+         data-controller="nested-rows category sortable removable"
+         data-nested-rows-placeholder-value="NEW_ASSET"
+         data-action="input->category#refresh
+                      nested-rows:added->category#refresh nested-rows:added->sortable#renumber
+                      removable:changed->category#refresh
+                      dragstart->sortable#start dragover->sortable#over drop->sortable#drop dragend->sortable#end">
+  <% if category.persisted? %>
+    <%= f.hidden_field :id %>
+    <%= f.hidden_field :_destroy, value: category.marked_for_destruction? ? "1" : "0",
+          data: { removable_target: "destroyField" } %>
+  <% end %>
+  <%= f.hidden_field :position, data: { sortable_position: true } %>
+
+  <header class="category_header">
+    <div class="category_heading">
+      <button type="button" class="drag_handle drag_handle_lg" title="Arraste para mudar a posição da categoria"
+              aria-label="Mover categoria <%= category.name.presence || "nova" %> (setas para cima/baixo)"
+              data-action="pointerdown->category-sortable#grab keydown->category-sortable#key"><%= icon(:grip) %></button>
+      <%= f.text_field :name, class: "category_name", placeholder: "Nome da categoria",
+            aria: { label: Category.human_attribute_name(:name) } %>
+      <span class="badge" data-category-target="count">
+        <%= pluralize(category.active_assets.size, "ativo", plural: "ativos") %>
+      </span>
+    </div>
+    <%= render "delete_button", marked: category.marked_for_destruction?, title: "Excluir categoria", label: "Excluir categoria #{category.name}" %>
+  </header>
+
+  <div class="category_stats">
+    <label class="stat stat_editable">
+      <span class="stat_label">Porcentagem</span>
+      <span class="stat_value"><%= f.decimal_field :target_percentage, max: 100,
+            data: { category_target: "percentage", action: "input->category#recalculateAllocated" } %> %</span>
+    </label>
+    <label class="stat stat_editable" title="Calculado ao mudar a porcentagem (valor total × %). Pode ser editado.">
+      <span class="stat_label">Alocado <span class="stat_hint">auto</span></span>
+      <span class="stat_value">R$ <%= f.money_field :allocated_value, data: { category_target: "allocated" } %></span>
+    </label>
+    <label class="stat stat_editable">
+      <span class="stat_label">Aporte mensal</span>
+      <span class="stat_value">R$ <%= f.money_field :monthly_contribution %></span>
+    </label>
+    <div class="stat">
+      <span class="stat_label">Investido</span>
+      <span class="stat_value" data-category-target="invested"><%= brl(category.invested_total) %></span>
+    </div>
+    <div class="stat">
+      <span class="stat_label">Saldo</span>
+      <span class="stat_value" data-category-target="balance"><%= brl(category.balance_total) %></span>
+    </div>
+    <div class="stat">
+      <span class="stat_label">Resultado</span>
+      <span class="stat_value <%= result_class(category.result_total) %>" data-category-target="result"><%= brl(category.result_total) %></span>
+    </div>
+  </div>
+
+  <div class="grid grid_header" aria-hidden="true">
+    <span class="header_name">Ativo</span>
+    <span>Investido</span>
+    <span>Saldo</span>
+    <span>Ap. Mensal</span>
+    <span>Preço alvo</span>
+    <span>Quant</span>
+    <span>%Ideal</span>
+    <span></span>
+  </div>
+
+  <div class="asset_list" data-nested-rows-target="container" data-sortable-target="list">
+    <%= f.fields_for :assets, include_id: false do |asset_form| %>
+      <%= render "asset_fields", f: asset_form %>
+    <% end %>
+  </div>
+
+  <template data-nested-rows-target="template">
+    <%= f.fields_for :assets, Asset.new, child_index: "NEW_ASSET", include_id: false do |asset_form| %>
+      <%= render "asset_fields", f: asset_form %>
+    <% end %>
+  </template>
+
+  <footer class="category_footer">
+    <button type="button" class="btn btn_dashed btn_sm" data-action="nested-rows#add" title="Adicionar ativo" aria-label="Adicionar ativo"><%= icon(:plus) %> Ativo</button>
+    <span class="ideal_sum" data-category-target="idealSum"></span>
+  </footer>
+</section>

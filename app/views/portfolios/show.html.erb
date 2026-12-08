@@ -1,0 +1,116 @@
+<% content_for :title, @portfolio.name_was %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<% stats = @portfolio.stats %>
+
+<div class="portfolio_page"
+     data-controller="overlay portfolio"
+     data-action="input->portfolio#changed nested-rows:added->portfolio#changed removable:changed->portfolio#changed
+                  sortable:sorted->portfolio#changed category-sortable:sorted->portfolio#changed">
+  <%= form_with model: @portfolio, id: "portfolio_form", class: "portfolio_form",
+        data: {
+          controller: "nested-rows category-sortable",
+          nested_rows_placeholder_value: "NEW_CATEGORY",
+          action: "nested-rows:added->category-sortable#renumber
+                   dragstart->category-sortable#start dragover->category-sortable#over
+                   drop->category-sortable#drop dragend->category-sortable#end"
+        } do |form| %>
+
+    <header class="topbar">
+      <div class="topbar_start">
+        <%= link_to portfolios_path, class: "btn btn_secondary btn_icon", title: "Voltar para carteiras",
+              aria: { label: "Voltar para carteiras" } do %>
+          <%= icon(:arrow_left) %>
+        <% end %>
+        <div class="topbar_title">
+          <h1><%= @portfolio.name_was %></h1>
+          <% if @portfolio.description_was.present? %>
+            <p><%= @portfolio.description_was %></p>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="topbar_values">
+        <label class="topbar_field">
+          <span class="field_label">Valor a investir</span>
+          <span class="field_value">R$ <%= form.money_field :total_value, data: { portfolio_target: "total" } %></span>
+        </label>
+        <label class="topbar_field">
+          <span class="field_label">Aporte mensal</span>
+          <span class="field_value">R$ <%= form.money_field :monthly_contribution, data: { portfolio_target: "monthly" } %></span>
+        </label>
+      </div>
+
+      <div class="topbar_actions">
+        <button type="button" class="btn btn_secondary" data-action="overlay#open" data-overlay-id-param="stats_dialog">
+          <%= icon(:chart) %> Estatísticas
+        </button>
+        <button type="button" class="btn btn_secondary" data-action="overlay#open" data-overlay-id-param="assets_dialog">
+          <%= icon(:list) %> Ativos
+        </button>
+        <button type="submit" form="delete_portfolio_form" class="btn btn_danger btn_icon"
+                title="Excluir carteira" aria-label="Excluir carteira">
+          <%= icon(:trash) %>
+        </button>
+      </div>
+    </header>
+
+    <%= render "shared/errors", record: @portfolio %>
+
+    <section class="highlights" aria-label="Resumo da carteira">
+      <div class="highlight">
+        <span class="highlight_label">Investido</span>
+        <strong class="highlight_value" data-portfolio-target="invested"><%= brl(stats.invested) %></strong>
+        <div class="progress"><span data-portfolio-target="progressBar" style="width: <%= [ stats.progress_percentage || 0, 100 ].min %>%"></span></div>
+        <span class="highlight_caption" data-portfolio-target="progress"></span>
+      </div>
+      <div class="highlight">
+        <span class="highlight_label">Saldo atual</span>
+        <strong class="highlight_value" data-portfolio-target="balance"><%= brl(stats.balance) %></strong>
+      </div>
+      <div class="highlight">
+        <span class="highlight_label">Resultado</span>
+        <strong class="highlight_value <%= result_class(stats.result) %>" data-portfolio-target="result"><%= brl(stats.result) %></strong>
+        <span class="highlight_caption" data-portfolio-target="resultPercentage"></span>
+      </div>
+      <div class="highlight">
+        <span class="highlight_label">Falta investir</span>
+        <strong class="highlight_value" data-portfolio-target="remaining"><%= brl(stats.remaining_to_invest) %></strong>
+        <span class="highlight_caption" data-portfolio-target="months"></span>
+      </div>
+      <div class="highlight">
+        <span class="highlight_label">Categorias</span>
+        <strong class="highlight_value" data-portfolio-target="categoriesSum"><%= percent(stats.categories_percentage_sum) %></strong>
+        <span class="highlight_caption" data-portfolio-target="counts"></span>
+      </div>
+    </section>
+
+    <div class="category_list" data-nested-rows-target="container" data-category-sortable-target="list">
+      <%= form.fields_for :categories, include_id: false do |category_form| %>
+        <%= render "category_fields", f: category_form %>
+      <% end %>
+    </div>
+
+    <template data-nested-rows-target="template">
+      <%= form.fields_for :categories, Category.new, child_index: "NEW_CATEGORY", include_id: false do |category_form| %>
+        <%= render "category_fields", f: category_form %>
+      <% end %>
+    </template>
+
+    <button type="button" class="btn btn_dashed btn_block btn_accent" data-action="nested-rows#add"
+            title="Adicionar categoria" aria-label="Adicionar categoria">
+      <%= icon(:plus) %> Categoria
+    </button>
+
+    <div class="savebar" data-portfolio-target="savebar">
+      <span class="savebar_status">Alterações não salvas</span>
+      <%= form.button type: "submit", class: "btn btn_primary btn_lg" do %>Salvar<% end %>
+    </div>
+  <% end %>
+
+  <%= form_with url: portfolio_path(@portfolio), method: :delete, id: "delete_portfolio_form", class: "hidden",
+        data: { turbo_confirm: "Excluir a carteira \"#{@portfolio.name_was}\" com todas as categorias e ativos?" } do %>
+  <% end %>
+
+  <%= render "stats_dialog", stats: stats %>
+  <%= render "assets_dialog", stats: stats %>
+</div>

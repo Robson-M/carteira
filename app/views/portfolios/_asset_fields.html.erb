@@ -1,0 +1,34 @@
+<%# Linha de um ativo. f = form builder do ativo. %>
+<% asset = f.object %>
+<div class="grid grid_row asset_row <%= "is_new" if asset.new_record? %> <%= "is_marked" if asset.marked_for_destruction? %>"
+     data-asset-row data-sortable-item data-controller="removable">
+  <% if asset.persisted? %>
+    <%= f.hidden_field :id %>
+    <%= f.hidden_field :_destroy, value: asset.marked_for_destruction? ? "1" : "0",
+          data: { removable_target: "destroyField" } %>
+  <% end %>
+  <%= f.hidden_field :position, data: { sortable_position: true } %>
+
+  <div class="cell cell_name">
+    <button type="button" class="drag_handle" title="Arraste para mudar a posição"
+            aria-label="Mover <%= asset.name.presence || "ativo" %> (setas para cima/baixo)"
+            data-action="pointerdown->sortable#grab keydown->sortable#key"><%= icon(:grip) %></button>
+    <%= f.text_field :name, class: "asset_name", placeholder: "Novo ativo",
+          aria: { label: Asset.human_attribute_name(:name) } %>
+  </div>
+  <label class="cell">R$<%= f.money_field :invested_amount, data: { sum: "invested" },
+        aria: { label: Asset.human_attribute_name(:invested_amount) } %></label>
+  <label class="cell">R$<%= f.money_field :balance, data: { sum: "balance" },
+        aria: { label: Asset.human_attribute_name(:balance) } %></label>
+  <label class="cell">R$<%= f.money_field :monthly_contribution,
+        aria: { label: Asset.human_attribute_name(:monthly_contribution) } %></label>
+  <label class="cell">R$<%= f.money_field :target_price,
+        aria: { label: Asset.human_attribute_name(:target_price) } %></label>
+  <label class="cell"><%= f.decimal_field :quantity,
+        aria: { label: Asset.human_attribute_name(:quantity) } %></label>
+  <label class="cell"><%= f.decimal_field :target_percentage, max: 100, data: { sum: "ideal" },
+        aria: { label: Asset.human_attribute_name(:target_percentage) } %> %</label>
+  <span class="cell_action">
+    <%= render "delete_button", marked: asset.marked_for_destruction?, title: "Excluir ativo", label: "Excluir #{asset.name.presence || "ativo"}" %>
+  </span>
+</div>

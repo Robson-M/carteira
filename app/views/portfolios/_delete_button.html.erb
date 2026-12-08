@@ -1,0 +1,6 @@
+<%# Botão lixeira (controller "removable" do elemento pai). Vira "desfazer" quando marcado. %>
+<button type="button" class="btn btn_ghost btn_icon btn_sm delete_button" title="<%= marked ? "Desfazer exclusão" : title %>" aria-label="<%= label %>"
+        aria-pressed="<%= marked %>" data-title="<%= title %>"
+        data-removable-target="button" data-action="removable#toggle">
+  <%= icon(:trash) %><%= icon(:undo) %>
+</button>
