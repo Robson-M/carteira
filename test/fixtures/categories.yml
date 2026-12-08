@@ -1,17 +1,15 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+acoes:
+  portfolio: principal
+  name: Ações
+  position: 1
+  target_percentage: 60
+  allocated_value: 6000
+  monthly_contribution: 600
 
-one:
-  category_name: MyString
-  category_percentage: 9.99
-  allocated: 9.99
-  value: 9.99
-  monthly_contribution: 9.99
-  portfolio: one
-
-two:
-  category_name: MyString
-  category_percentage: 9.99
-  allocated: 9.99
-  value: 9.99
-  monthly_contribution: 9.99
-  portfolio: two
+renda_fixa:
+  portfolio: principal
+  name: Renda Fixa
+  position: 2
+  target_percentage: 40
+  allocated_value: 4000
+  monthly_contribution: 400

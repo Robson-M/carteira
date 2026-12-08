@@ -1,13 +1,32 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+itsa4:
+  category: acoes
+  name: ITSA4
+  position: 1
+  invested_amount: 2500
+  balance: 3000
+  monthly_contribution: 300
+  target_price: 10
+  quantity: 300
+  target_percentage: 50
 
-one:
-  asset_name: MyString
-  investment_amount: 9.99
-  monthly_contribution_per_asset: 9.99
-  category: one
+wege3:
+  category: acoes
+  name: WEGE3
+  position: 2
+  invested_amount: 3200
+  balance: 3000
+  monthly_contribution: 300
+  target_price: 40
+  quantity: 75
+  target_percentage: 50
 
-two:
-  asset_name: MyString
-  investment_amount: 9.99
-  monthly_contribution_per_asset: 9.99
-  category: two
+tesouro:
+  category: renda_fixa
+  name: Tesouro Selic
+  position: 1
+  invested_amount: 3900
+  balance: 4000
+  monthly_contribution: 400
+  target_price: 0
+  quantity: 0
+  target_percentage: 100
