@@ -10,44 +10,59 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_02_28_173300) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_08_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
   create_table "assets", force: :cascade do |t|
-    t.string "asset_name"
-    t.decimal "investment_amount"
-    t.decimal "monthly_contribution_per_asset"
+    t.string "name", null: false
+    t.decimal "balance", precision: 15, scale: 2, default: "0.0", null: false
+    t.decimal "monthly_contribution", precision: 15, scale: 2, default: "0.0", null: false
     t.bigint "category_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.decimal "percentage_asset"
-    t.decimal "amount_asset"
-    t.decimal "target_value"
-    t.index ["category_id"], name: "index_assets_on_category_id"
+    t.decimal "target_percentage", precision: 5, scale: 2, default: "0.0", null: false
+    t.decimal "quantity", precision: 15, scale: 4, default: "0.0", null: false
+    t.decimal "target_price", precision: 15, scale: 2, default: "0.0", null: false
+    t.decimal "invested_amount", precision: 15, scale: 2, default: "0.0", null: false
+    t.integer "position", default: 0, null: false
+    t.index "category_id, lower((name)::text)", name: "index_assets_on_category_and_name", unique: true
+    t.index ["category_id", "position"], name: "index_assets_on_category_id_and_position"
+    t.check_constraint "balance >= 0::numeric", name: "assets_balance_check"
+    t.check_constraint "invested_amount >= 0::numeric", name: "assets_invested_amount_check"
+    t.check_constraint "monthly_contribution >= 0::numeric", name: "assets_monthly_contribution_check"
+    t.check_constraint "quantity >= 0::numeric", name: "assets_quantity_check"
+    t.check_constraint "target_percentage >= 0::numeric AND target_percentage <= 100::numeric", name: "assets_target_percentage_check"
+    t.check_constraint "target_price >= 0::numeric", name: "assets_target_price_check"
   end
 
   create_table "categories", force: :cascade do |t|
-    t.string "category_name"
-    t.decimal "category_percentage"
-    t.decimal "allocated"
-    t.decimal "value"
-    t.decimal "monthly_contribution"
+    t.string "name", null: false
+    t.decimal "target_percentage", precision: 5, scale: 2, default: "0.0", null: false
+    t.decimal "allocated_value", precision: 15, scale: 2, default: "0.0", null: false
+    t.decimal "monthly_contribution", precision: 15, scale: 2, default: "0.0", null: false
     t.bigint "portfolio_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["portfolio_id"], name: "index_categories_on_portfolio_id"
+    t.integer "position", default: 0, null: false
+    t.index "portfolio_id, lower((name)::text)", name: "index_categories_on_portfolio_and_name", unique: true
+    t.index ["portfolio_id", "position"], name: "index_categories_on_portfolio_id_and_position"
+    t.check_constraint "allocated_value >= 0::numeric", name: "categories_allocated_value_check"
+    t.check_constraint "monthly_contribution >= 0::numeric", name: "categories_monthly_contribution_check"
+    t.check_constraint "target_percentage >= 0::numeric AND target_percentage <= 100::numeric", name: "categories_target_percentage_check"
   end
 
   create_table "portfolios", force: :cascade do |t|
-    t.decimal "total_investment_value"
-    t.decimal "monthly_total_contribution"
+    t.decimal "total_value", precision: 15, scale: 2, default: "0.0", null: false
+    t.decimal "monthly_contribution", precision: 15, scale: 2, default: "0.0", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "name_portfolio"
-    t.string "description_portfolio"
+    t.string "name", null: false
+    t.text "description"
+    t.check_constraint "monthly_contribution >= 0::numeric", name: "portfolios_monthly_contribution_check"
+    t.check_constraint "total_value >= 0::numeric", name: "portfolios_total_value_check"
   end
 
-  add_foreign_key "assets", "categories"
-  add_foreign_key "categories", "portfolios"
+  add_foreign_key "assets", "categories", on_delete: :cascade
+  add_foreign_key "categories", "portfolios", on_delete: :cascade
 end
