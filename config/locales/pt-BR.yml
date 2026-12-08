@@ -1,0 +1,90 @@
+pt-BR:
+  support:
+    array:
+      words_connector: ", "
+      two_words_connector: " e "
+      last_word_connector: " e "
+
+  number:
+    currency:
+      format:
+        unit: "R$"
+        format: "%u %n"
+        separator: ","
+        delimiter: "."
+        precision: 2
+    format:
+      separator: ","
+      delimiter: "."
+      precision: 2
+    percentage:
+      format:
+        delimiter: "."
+        format: "%n%"
+
+  activerecord:
+    models:
+      portfolio: { one: "Carteira", other: "Carteiras" }
+      category: { one: "Categoria", other: "Categorias" }
+      asset: { one: "Ativo", other: "Ativos" }
+    attributes:
+      portfolio:
+        name: "Nome"
+        description: "Descrição"
+        total_value: "Valor total"
+        monthly_contribution: "Aporte mensal"
+        categories: "Categorias"
+      category:
+        name: "Nome da categoria"
+        target_percentage: "Porcentagem da categoria"
+        allocated_value: "Valor alocado"
+        monthly_contribution: "Aporte mensal da categoria"
+        assets: "Ativos"
+      portfolio/categories:
+        assets: "Ativos"
+        name: "Nome da categoria"
+        target_percentage: "Porcentagem da categoria"
+        allocated_value: "Valor alocado"
+        monthly_contribution: "Aporte mensal da categoria"
+      asset:
+        name: "Nome do ativo"
+        invested_amount: "Investido"
+        position: "Posição"
+        balance: "Saldo"
+        monthly_contribution: "Aporte mensal do ativo"
+        target_price: "Preço alvo"
+        quantity: "Quantidade"
+        target_percentage: "% ideal"
+      portfolio/categories/assets:
+        name: "Nome do ativo"
+        invested_amount: "Investido"
+        position: "Posição"
+        balance: "Saldo"
+        monthly_contribution: "Aporte mensal do ativo"
+        target_price: "Preço alvo"
+        quantity: "Quantidade"
+        target_percentage: "% ideal"
+    errors:
+      messages:
+      models:
+        category:
+          attributes:
+            name:
+              taken: "\"%{value}\" já existe nesta carteira"
+        asset:
+          attributes:
+            name:
+              taken: "\"%{value}\" já existe nesta categoria"
+        record_invalid: "A validação falhou: %{errors}"
+
+  errors:
+    format: "%{attribute} %{message}"
+    messages:
+      blank: "não pode ficar em branco"
+      not_a_number: "não é um número"
+      greater_than_or_equal_to: "deve ser maior ou igual a %{count}"
+      less_than_or_equal_to: "deve ser menor ou igual a %{count}"
+      too_long: "é muito longo (máximo: %{count} caracteres)"
+      invalid: "não é válido"
+      taken: "já está em uso"
+      required: "é obrigatório(a)"
